@@ -94,6 +94,8 @@ Every page should use landmark elements so people can jump around it instead of 
 - Use `<article>` for content that would still make sense pulled out on its own: a blog post, a comment, a product card.
 - Use `<aside>` for content that's related but secondary, like a sidebar.
 
+In a component framework (React, Vue, Svelte, Angular, etc.), check these rules against the rendered page, not one component file. A component that uses `<main>` looks fine by itself, but a layout, route wrapper or parent component may already render a `<main>` around it. When a component renders `<main>`, find where it's rendered (layouts, nested routes, every parent that uses it) and make sure nothing above it also renders a `<main>`. The same goes for the single `<h1>`.
+
 ## Headings
 
 Headings are how a lot of people navigate. Screen reader users often pull up a list of headings and jump straight to the one they want, so the outline has to make sense.

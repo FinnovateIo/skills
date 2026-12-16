@@ -24,6 +24,13 @@ paths:
 
 Most accessibility bugs come from the same few mistakes. Using the right native element fixes most of them before they happen. So make sure to reference [coding-style.md](./coding-style.md) first.
 
+## Check for an Existing Library First
+
+Before applying any rule in this file, check whether the component comes from a library the project already uses (Radix, React Aria, Headless UI, MUI, Chakra, shadcn/ui, Angular Material, etc.). If that library already meets the requirement, do not action it. Don't add roles, `tabindex`, key handlers, focus management or ARIA state that the library already handles. A second implementation fights the library's own and usually makes things worse: double announcements, focus jumping between two handlers, keys that fire twice or not at all.
+
+- What's still on you is what the library can't know: the accessible names and labels it asks you to pass in, alt text, using its components the way its docs describe, and any markup you write around them.
+- If the library really doesn't meet a requirement, tell the user instead of patching over it.
+
 ## Never Make a `<div>` or `<span>` Clickable
 
 This is the most common one, and it's never acceptable. If a user can click it, it has to be a `<button>` or an `<a href>`.
@@ -192,7 +199,7 @@ When you do need ARIA, it's usually for **state** that HTML can't express on its
 
 Keep those attributes in sync with the UI. An `aria-expanded="false"` on a menu that's open is a bug.
 
-If you really have to build a custom widget (tabs, combobox, tree, menu), follow the matching pattern in the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/) exactly, including its keyboard behavior. Even better, use a well-tested headless library (Radix, React Aria, Headless UI) that already does.
+If you really have to build a custom widget (tabs, combobox, tree, menu), follow the matching pattern in the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/) exactly, including its keyboard behavior. Even better, use a well-tested headless library (Radix, React Aria, Headless UI) that already does. If the project has an existing UI library, do NOT use a completely different library for a new component - either attempt to work with the existing library, or bring it up to the user that the current library doesn't have great accessibility support.
 
 ## Everything Needs a Name
 
@@ -281,6 +288,8 @@ There are three ways to hide something, and they mean different things:
 | Hidden visually, still read by screen readers | A `.visually-hidden` utility class (below) |
 | Visible, but ignored by screen readers        | `aria-hidden="true"`                       |
 
+Most projects already have this utility, often under another name: `sr-only` (Tailwind, Bootstrap 4), `screen-reader-text` (WordPress), `visuallyhidden`, or a `<VisuallyHidden>` component from the UI library. Use whatever exists instead of adding a duplicate. When you search for it, look for the CSS pattern (`clip: rect(0, 0, 0, 0)` or `clip-path: inset(50%)` alongside `width: 1px`), not just the class name. Only add the class below if nothing like it exists.
+
 ```css
 .visually-hidden {
   position: absolute;
@@ -303,7 +312,7 @@ The `disabled` attribute removes a control from the Tab order, so keyboard and s
 
 ## Accessibility Checklist
 
-Before marking work complete:
+Before marking work complete (skip any item a library the project uses already handles, see [Check for an Existing Library First](#check-for-an-existing-library-first)):
 
 - [ ] No `<div>`, `<span>` or other non-interactive element has a click handler
 - [ ] Links are `<a href>` and navigate; buttons are `<button>` and perform actions
